@@ -1,0 +1,28 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - uses: actions/setup-java@v4
+        with: { distribution: microsoft, java-version: '21' }
+      - name: Compilar raylib para Android
+        run: |
+          NDK=$ANDROID_NDK_LATEST_HOME
+          git clone --depth 1 -b 5.5 https://github.com/raysan5/raylib
+          cmake -S raylib -B rb -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake \
+            -DANDROID_NDK=$NDK -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 \
+            -DPLATFORM=Android -DOPENGL_VERSION="ES 3.0" -DBUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build rb -j4
+          mkdir -p TitanesAndroid/libs/arm64-v8a
+          $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang -shared -fPIC \
+            TitanesAndroid/shim.c -Wl,--whole-archive rb/raylib/libraylib.a -Wl,--no-whole-archive \
+            -Wl,-z,max-page-size=16384 -llog -landroid -lEGL -lGLESv3 -lOpenSLES -lm -ldl \
+            -o TitanesAndroid/libs/arm64-v8a/libraylib.so
+      - run: dotnet workload install android
+      - run: dotnet publish TitanesAndroid -c Release -o salida
+      - uses: actions/upload-artifact@v4
+        with: { name: TitanesDeAcero-apk, path: salida/*-Signed.apk }
