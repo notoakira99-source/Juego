@@ -3,6 +3,9 @@ on: [push, workflow_dispatch]
 jobs:
   apk:
     runs-on: ubuntu-latest
+    defaults:
+          run:
+            working-directory: TitanesDeAcero_Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
