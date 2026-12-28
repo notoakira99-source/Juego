@@ -28,4 +28,4 @@ jobs:
       - run: dotnet workload install android
       - run: dotnet publish TitanesAndroid -c Release -o salida
       - uses: actions/upload-artifact@v4
-        with: { name: TitanesDeAcero-apk, path: salida/*-Signed.apk }
+        with: { name: TitanesDeAcero-apk, path: TitanesDeAcero_Android/salida/*-Signed.apk }
